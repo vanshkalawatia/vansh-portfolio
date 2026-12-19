@@ -124,6 +124,52 @@ export function useProjects() {
   });
 }
 
+export interface LeetCodeStatsData {
+  totalSolved: number;
+  totalEasy: number;
+  totalMedium: number;
+  totalHard: number;
+  easySolved: number;
+  mediumSolved: number;
+  hardSolved: number;
+  ranking: string;
+  acceptanceRate: string;
+  submissions: Array<{
+    title: string;
+    titleSlug: string;
+    lang: string;
+  }>;
+  isLive: boolean;
+}
+
+export const DEFAULT_LEETCODE_STATS: LeetCodeStatsData = {
+  totalSolved: 23,
+  totalEasy: 843,
+  totalMedium: 1758,
+  totalHard: 775,
+  easySolved: 14,
+  mediumSolved: 9,
+  hardSolved: 0,
+  ranking: "—",
+  acceptanceRate: "76.0%",
+  submissions: [
+    { title: "Product of Array Except Self", titleSlug: "product-of-array-except-self", lang: "Python3" },
+    { title: "Contains Duplicate", titleSlug: "contains-duplicate", lang: "Python3" },
+    { title: "Best Time to Buy and Sell Stock", titleSlug: "best-time-to-buy-and-sell-stock", lang: "Python3" },
+    { title: "Two Sum", titleSlug: "two-sum", lang: "Python3" },
+    { title: "Valid Anagram", titleSlug: "valid-anagram", lang: "Python3" },
+  ],
+  isLive: false,
+};
+
+/** Computes consistent RPG XP level bar progress across Player Card and Stats Strip. */
+export function getLeetCodeXpProgress(totalSolved: number) {
+  const step = 25;
+  const nextTarget = Math.max(step, Math.ceil((totalSolved + 1) / step) * step);
+  const pct = Math.min(100, Math.max(8, Math.round((totalSolved / nextTarget) * 100)));
+  return { nextTarget, pct };
+}
+
 export function useGitHubProfile() {
   return useQuery({
     queryKey: ["githubProfile", "vanshkalawatia"],
@@ -145,44 +191,84 @@ export function useGitHubProfile() {
         avatar_url: "https://avatars.githubusercontent.com/u/295721289?v=4",
       };
     },
-    initialData: {
+    placeholderData: {
       public_repos: 6,
       followers: 6,
       bio: "CS student. Documenting the process.",
       avatar_url: "https://avatars.githubusercontent.com/u/295721289?v=4",
     },
     staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
 export function useLeetCodeStats() {
-  return useQuery({
+  return useQuery<LeetCodeStatsData>({
     queryKey: ["leetcodeStats", "vanshkalawatia"],
     queryFn: async () => {
-      let totalSolved = 19;
-      let ranking = "#4,612,890";
-      let acceptanceRate = "68.4%";
+      const next: LeetCodeStatsData = {
+        ...DEFAULT_LEETCODE_STATS,
+        submissions: [...DEFAULT_LEETCODE_STATS.submissions],
+      };
+
       try {
-        const [profileRes, solvedRes] = await Promise.allSettled([
+        const [profileRes, solvedRes, subRes] = await Promise.allSettled([
           fetch("https://alfa-leetcode-api.onrender.com/vanshkalawatia"),
           fetch("https://alfa-leetcode-api.onrender.com/vanshkalawatia/solved"),
+          fetch("https://alfa-leetcode-api.onrender.com/vanshkalawatia/submission?limit=5"),
         ]);
+
         if (solvedRes.status === "fulfilled" && solvedRes.value.ok) {
           const data = await solvedRes.value.json();
-          totalSolved = data.solvedProblem ?? totalSolved;
+          if (typeof data.solvedProblem === "number") {
+            next.totalSolved = data.solvedProblem;
+            next.isLive = true;
+          }
+          if (typeof data.easySolved === "number") next.easySolved = data.easySolved;
+          if (typeof data.mediumSolved === "number") next.mediumSolved = data.mediumSolved;
+          if (typeof data.hardSolved === "number") next.hardSolved = data.hardSolved;
+          if (typeof data.totalEasy === "number") next.totalEasy = data.totalEasy;
+          if (typeof data.totalMedium === "number") next.totalMedium = data.totalMedium;
+          if (typeof data.totalHard === "number") next.totalHard = data.totalHard;
+
+          const totalAll = data.totalSubmissionNum?.find((x: any) => x.difficulty === "All")?.submissions;
+          const acAll = data.acSubmissionNum?.find((x: any) => x.difficulty === "All")?.submissions;
+          if (typeof totalAll === "number" && totalAll > 0 && typeof acAll === "number") {
+            next.acceptanceRate = `${((acAll / totalAll) * 100).toFixed(1)}%`;
+          }
         }
+
         if (profileRes.status === "fulfilled" && profileRes.value.ok) {
           const data = await profileRes.value.json();
-          if (data.ranking) ranking = `#${Number(data.ranking).toLocaleString()}`;
-          if (data.acceptanceRate) acceptanceRate = `${data.acceptanceRate}%`;
+          if (data.ranking) {
+            next.ranking = `#${Number(data.ranking).toLocaleString()}`;
+            next.isLive = true;
+          }
+          if (data.acceptanceRate) {
+            next.acceptanceRate = `${data.acceptanceRate}%`;
+          }
+        }
+
+        if (subRes.status === "fulfilled" && subRes.value.ok) {
+          const data = await subRes.value.json();
+          if (Array.isArray(data.submission) && data.submission.length > 0) {
+            next.submissions = data.submission.map((s: any) => ({
+              title: s.title || s.titleSlug || "Problem",
+              titleSlug: s.titleSlug || "",
+              lang: s.lang || "Python3",
+            }));
+            next.isLive = true;
+          }
         }
       } catch {
-        // Fallback
+        // Keep defaults on error
       }
-      return { totalSolved, ranking, acceptanceRate };
+
+      return next;
     },
-    initialData: { totalSolved: 19, ranking: "#4,612,890", acceptanceRate: "68.4%" },
+    placeholderData: DEFAULT_LEETCODE_STATS,
     staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 

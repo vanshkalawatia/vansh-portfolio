@@ -33,6 +33,8 @@ export interface CertificationItem {
   issuer: string;
   year: string;
   field: string;
+  credentialId?: string;
+  details?: string;
   link?: string;
 }
 
@@ -83,8 +85,8 @@ export interface InterestItem {
 // ------------------------------------------------------------------------
 export const personalInfo: PersonalInfo = {
   name: "Vansh Kalawatia",
-  role: "Aspiring Backend Developer & CS Student",
-  bio: "CS student documenting the journey of mastering backend engineering. Building CLI tools, APIs, and exploring network security one commit at a time.",
+  role: "Python & FastAPI Backend Intern Seeker",
+  bio: "Turning coffee into REST endpoints | Python • FastAPI | Hiring me = fewer 500 errors. CS student at Arya College of Engineering, Jaipur, documenting the process one commit at a time.",
   email: "vanshkalawatia2@gmail.com",
   phone: "",
   github: "https://github.com/vanshkalawatia",
@@ -92,21 +94,21 @@ export const personalInfo: PersonalInfo = {
   leetcode: "https://leetcode.com/u/vanshkalawatia/",
   twitter: "https://x.com/vansh0x00",
   instagram: "https://www.instagram.com/vansh0x00/",
-  location: "India (UTC+5:30)",
-  avatarUrl: "image/avatar.jpg",
-  resumeUrl: "images/resume.pdf",
+  location: "Jaipur, Rajasthan, India (UTC+5:30)",
+  avatarUrl: "images/avatar-retro.jpg",
+  resumeUrl: "",
 };
 
 // ------------------------------------------------------------------------
 // 2. HERO ROTATING TAGLINES (Typewriter text below your name)
 // ------------------------------------------------------------------------
 export const heroPhrases: string[] = [
-  "Building secure APIs with FastAPI",
-  "Python backend developer in progress",
-  "One commit at a time",
-  "Learning, building, shipping",
-  "Security-first backend mindset",
-  "Solving problems on LeetCode",
+  "Turning coffee into REST endpoints",
+  "status: 200 OK",
+  "hire me? -> 201 Created",
+  "404 Backend Internship Not Found... Yet",
+  "Python • FastAPI • Learning in public",
+  "Hiring me = fewer 500 errors",
 ];
 
 // ------------------------------------------------------------------------
@@ -115,7 +117,7 @@ export const heroPhrases: string[] = [
 export const educationData: EducationItem[] = [
   {
     degree: "Bachelor of Technology in Computer Science & Engineering",
-    institution: "Rajasthan Technical University (3rd Year, Currently Pursuing)",
+    institution: "Arya College of Engineering, Jaipur (RTU)",
     period: "2024 – Present",
   },
 ];
@@ -127,14 +129,20 @@ export const certificationsData: CertificationItem[] = [
   {
     title: "Foundations of Cryptography",
     issuer: "NPTEL & IIIT Bangalore",
-    year: "2026",
-    field: "Cybersecurity & Cryptography",
+    year: "May 2026",
+    field: "Symmetric & Public-Key Encryption, Hash Functions",
+    credentialId: "NPTEL26CS18S356600009",
+    details:
+      "12-week NPTEL course (Jan–Apr 2026, 4 credits) from IIIT Bangalore covering symmetric and public-key encryption, hash functions, and the math behind secure systems.",
   },
   {
     title: "Introduction to Database Systems",
     issuer: "NPTEL & IIT Madras",
-    year: "2026",
-    field: "Database Architecture & SQL",
+    year: "May 2026",
+    field: "DBMS, Relational Model, SQL & Normalization",
+    credentialId: "NPTEL26CS72S156600083",
+    details:
+      "12-week NPTEL course (Jan–Apr 2026, 4 credits) from IIT Madras covering relational model, SQL queries, ER modeling, and normalization.",
   },
   {
     title: "Programming in Java",
@@ -154,11 +162,30 @@ export const experiencesData: ExperienceItem[] = [
     company: "Open Source & Personal Projects",
     period: "2024 – Present",
     description: [
-      "Building secure, scalable RESTful APIs with Python, FastAPI, and PostgreSQL.",
-      "Developing network security tooling including custom socket-based port scanners.",
-      "Practicing problem-solving & data structures regularly on LeetCode with Python 3.",
-      "Completed verified NPTEL certifications in Java, Database Systems, and Cryptography.",
-      "Tech: Python, FastAPI, PostgreSQL, Git, Linux, Sockets",
+      "Building Python CLI tools with file I/O, JSON storage, and socket basics.",
+      "Tracking DSA progress and LeetCode solutions in Python 3.",
+      "Tech: Python, FastAPI, SQL, Git, Linux, Sockets",
+    ],
+  },
+  {
+    id: 2,
+    title: "Cyber Security with AI Intern",
+    company: "Grras Solution Pvt. Ltd.",
+    period: "May 2026 – Jul 2026",
+    description: [
+      "3-month hybrid internship in Jaipur, Rajasthan, India.",
+      "Tech: Cybersecurity, AI, Security Fundamentals",
+    ],
+  },
+  {
+    id: 3,
+    title: "Python Developer & C++ Training",
+    company: "Samyak Computer Classes",
+    period: "Jun 2025 – Jul 2025",
+    description: [
+      "2-month on-site internship in Jaipur, Rajasthan, India.",
+      "Trained in Python and C++ programming fundamentals.",
+      "Tech: Python, C++",
     ],
   },
 ];
@@ -219,6 +246,7 @@ export const skillsData: SkillCategory[] = [
     category: "Core Languages",
     items: [
       "Python 3",
+      "C++",
       "Java (NPTEL Certified)",
     ],
   },
@@ -226,7 +254,8 @@ export const skillsData: SkillCategory[] = [
     id: 2,
     category: "Databases & Storage",
     items: [
-      "SQL Fundamentals",
+      "SQL & DBMS",
+      "ER Modeling & Normalization",
       "Database Design (NPTEL Certified)",
       "JSON & File I/O",
     ],
@@ -236,8 +265,9 @@ export const skillsData: SkillCategory[] = [
     category: "Security & Networking",
     items: [
       "Foundations of Cryptography (NPTEL)",
-      "Socket Programming Basics",
-      "Port Scanning",
+      "Symmetric & Public-Key Encryption",
+      "Hash Functions",
+      "Socket Basics & Port Scanning",
     ],
   },
   {
@@ -253,6 +283,7 @@ export const skillsData: SkillCategory[] = [
     id: 5,
     category: "Tools & Environment",
     items: [
+      "FastAPI (learning)",
       "Git & GitHub",
       "Linux / CLI Commands",
       "Markdown & Documentation",

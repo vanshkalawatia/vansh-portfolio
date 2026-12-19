@@ -1,92 +1,62 @@
-import { useEffect, useRef } from "react";
-import { animate, stagger } from "animejs";
-import { useAnimeOnView, useCanAnimate, useInView } from "@/lib/use-anime";
-
-interface CountUpProps {
-  to: number;
-  suffix?: string;
-  pad?: number;
-  className?: string;
-  duration?: number;
-}
-
-/** Tweens a number from 0 when scrolled into view. Real value, padded display. */
-export function CountUp({ to, suffix = "", pad = 2, className, duration = 1500 }: CountUpProps) {
-  const canAnimate = useCanAnimate();
-  const textRef = useRef<HTMLSpanElement | null>(null);
-
-  const hostRef = useAnimeOnView<HTMLSpanElement>(
-    () => {
-      const target = { v: 0 };
-      animate(target, {
-        v: to,
-        duration,
-        ease: "outExpo",
-        onUpdate: () => {
-          if (textRef.current) {
-            textRef.current.textContent = String(Math.round(target.v)).padStart(pad, "0") + suffix;
-          }
-        },
-      });
-    },
-    { enabled: canAnimate, threshold: 0.5 }
-  );
-
-  return (
-    <span ref={hostRef} className={className}>
-      <span ref={textRef}>
-        {canAnimate
-          ? String(0).padStart(pad, "0") + suffix
-          : String(to).padStart(pad, "0") + suffix}
-      </span>
-    </span>
-  );
-}
+import { PixelCoin, PixelScroll, PixelSword, PixelTrophy } from "@/components/PixelIcons";
 
 export interface StatItem {
   value: number;
   suffix?: string;
   label: string;
+  pct?: number;
 }
 
 interface StatsStripProps {
   stats: StatItem[];
 }
 
-/** Editorial stats band - hairline top/bottom, big mono numbers, count-up replays on view. */
+const STAT_META = [
+  { key: "XP", color: "text-primary", bar: "bg-primary", Icon: PixelSword, pct: 68 },
+  { key: "REPOS", color: "text-gold", bar: "text-gold", Icon: PixelCoin, pct: 55 },
+  { key: "BADGES", color: "text-mp", bar: "text-mp", Icon: PixelTrophy, pct: 75 },
+  { key: "LOGS", color: "text-hp", bar: "text-hp", Icon: PixelScroll, pct: 45 },
+];
+
+/** 4-slot Retro RPG Status HUD strip. */
 export function StatsStrip({ stats }: StatsStripProps) {
-  const canAnimate = useCanAnimate();
-  const { ref, inView } = useInView<HTMLDivElement>(0.3);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!canAnimate || !inView || !el) return;
-    const cells = el.querySelectorAll("[data-stat]");
-    const anim = animate(cells, {
-      opacity: [0, 1],
-      translateY: [18, 0],
-      duration: 600,
-      ease: "outExpo",
-      delay: stagger(90),
-    });
-    return () => { anim.pause(); };
-  }, [canAnimate, inView, ref]);
-
   return (
-    <div ref={ref} className="rule-t rule-b grid grid-cols-2 md:grid-cols-4">
-      {stats.map((stat, i) => (
-        <div
-          key={stat.label}
-          data-stat
-          className={`py-7 md:py-9 text-center ${i > 0 ? "border-l border-border" : ""} ${i >= 2 ? "max-md:border-t max-md:border-border" : ""} ${i === 2 ? "max-md:border-l-0" : ""}`}
-          style={canAnimate ? { opacity: 0 } : undefined}
-        >
-          <div className="font-mono font-semibold text-3xl md:text-4xl text-accent tracking-tight">
-            <CountUp to={stat.value} suffix={stat.suffix} />
-          </div>
-          <div className="mono-label text-muted-foreground mt-1.5">{stat.label.toUpperCase()}</div>
-        </div>
-      ))}
+    <div className="py-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map((stat, i) => {
+          const meta = STAT_META[i % STAT_META.length];
+          const Icon = meta.Icon;
+          return (
+            <div key={stat.label} className="pixel-box pixel-box-hover p-4 sm:p-5 flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className={`inline-flex items-center gap-1.5 font-pixel text-[10px] ${meta.color}`}>
+                  <Icon className="w-3.5 h-3.5" />
+                  {meta.key}
+                </span>
+                <span className="font-vt text-lg leading-none text-muted-foreground">
+                  {String(stat.value).padStart(2, "0")}{stat.suffix}
+                </span>
+              </div>
+
+              <div className="font-pixel text-2xl sm:text-3xl text-foreground pixel-text-shadow">
+                {String(stat.value).padStart(2, "0")}
+                <span className={`text-lg ${meta.color}`}>{stat.suffix}</span>
+              </div>
+
+              <div className="pixel-bar-track">
+                <div
+                  className={`pixel-bar-fill ${meta.color}`}
+                  style={{ width: `${Math.min(100, Math.max(8, stat.pct ?? meta.pct))}%` }}
+                />
+              </div>
+
+              <div className="mono-label text-[10px] text-muted-foreground">
+                {stat.label}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

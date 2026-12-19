@@ -3,6 +3,12 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { specs, swaggerUi } from "./swagger";
+import {
+  personalInfo as CONFIG_PERSONAL_INFO,
+  experiencesData as CONFIG_EXPERIENCES,
+  projectsData as CONFIG_PROJECTS,
+  skillsData as CONFIG_SKILLS,
+} from "../PORTFOLIO_CONFIG";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -199,94 +205,30 @@ async function seedDatabase() {
 
   const existingInfo = await storage.getPersonalInfo();
   if (!existingInfo) {
-    console.log("Seeding database...");
+    console.log("Seeding database from PORTFOLIO_CONFIG.ts...");
 
     await storage.createPersonalInfo({
-      name: "Vansh Kalawatia",
-      role: "Backend Developer",
-      bio: "Python backend developer in progress. Building secure APIs with FastAPI and PostgreSQL. One commit at a time.",
-      email: "vanshkalawatia2@gmail.com",
-      phone: "",
-      github: "https://github.com/vanshkalawatia",
-      linkedin: "https://linkedin.com/in/vanshkalawatia",
-      location: "India",
-      avatarUrl: "https://avatars.githubusercontent.com/u/295721289?v=4",
-      resumeUrl: "https://vansh-portfolio-bay.vercel.app/resume.pdf"
+      name: CONFIG_PERSONAL_INFO.name,
+      role: CONFIG_PERSONAL_INFO.role,
+      bio: CONFIG_PERSONAL_INFO.bio,
+      email: CONFIG_PERSONAL_INFO.email,
+      phone: CONFIG_PERSONAL_INFO.phone || "",
+      github: CONFIG_PERSONAL_INFO.github,
+      linkedin: CONFIG_PERSONAL_INFO.linkedin,
+      location: CONFIG_PERSONAL_INFO.location,
+      avatarUrl: CONFIG_PERSONAL_INFO.avatarUrl,
+      resumeUrl: CONFIG_PERSONAL_INFO.resumeUrl,
     });
 
-    const expData = [
-      {
-        title: "Senior Software Engineer",
-        company: "Technonext",
-        period: "Jun 2025 - Present",
-        description: [
-          "Working on Ticket Parsing for airline/passenger documents, extracting structured fields.",
-          "Building a local LLM-powered parsing pipeline using vLLM for high-throughput inference.",
-          "Designed a heuristic validation layer to verify LLM outputs and reduce hallucinations.",
-          "Developing prompts, post-processing, and evaluation workflows."
-        ]
-      },
-      {
-        title: "Senior AI Engineer",
-        company: "Next Solution Lab",
-        period: "Jun 2023 - Jun 2025",
-        description: [
-          "Led English DeepICR: built, trained, and tested Text Detection, Layout Detection, and Data-extraction models.",
-          "Optimized training and inference pipelines via model fine-tuning and parallel processing.",
-          "Enabled GPU multi-training and PDF batching for large documents.",
-          "Standardized evaluation with automated reports for PM/business sign-off.",
-          "Packaged services with Docker and managed deployment on AWS."
-        ]
-      },
-      {
-        title: "AI Engineer",
-        company: "Next Solution Lab",
-        period: "Jun 2022 - Jun 2023",
-        description: [
-          "Built the Japanese Text-recognition training pipeline with augmentation/evaluation.",
-          "DocQA (pre-LLM): Q&A for contracts/invoices documents using BERT/RoBERTa.",
-          "Multilingual OCR: Document OCR for Arabic, Vietnamese, Thai, Indonesian."
-        ]
-      }
-    ];
-
-    for (const exp of expData) {
+    for (const { id: _id, ...exp } of CONFIG_EXPERIENCES) {
       await storage.createExperience(exp);
     }
 
-    const projectData = [
-      {
-        title: "Shorol Notes",
-        description: "AI-Powered Note-Taking with voice notes, transcription/summarization, and calendar sync.",
-        techStack: ["React", "TypeScript", "Node.js", "OpenAI API", "Tailwind CSS"],
-        link: "#"
-      },
-      {
-        title: "AI-Powered Research Agent",
-        description: "ReAct-style tool-using agent with PubMed, Wikipedia, ArXiv, and web search integration.",
-        techStack: ["Python", "FastAPI", "LangChain", "Transformers"],
-        link: "#"
-      },
-      {
-        title: "Japanese Lawyer Assistant",
-        description: "Legal Q&A over Japanese corpus using RAG with instruct LLM.",
-        techStack: ["Python", "LangChain", "FAISS", "FastAPI", "LLaMA-2"],
-        link: "#"
-      }
-    ];
-
-    for (const proj of projectData) {
+    for (const { id: _id, liveUrl: _liveUrl, ...proj } of CONFIG_PROJECTS) {
       await storage.createProject(proj);
     }
 
-    const skillData = [
-      { category: "Languages", items: ["Python", "JavaScript", "Node.js", "C#", "Java"] },
-      { category: "Frameworks", items: ["PyTorch", "TensorFlow", "FastAPI", "React", "LangChain"] },
-      { category: "Cloud & DevOps", items: ["AWS", "Docker", "CI/CD", "EC2", "S3"] },
-      { category: "Tools", items: ["Git", "PostgreSQL", "Elasticsearch", "ChromaDB"] }
-    ];
-
-    for (const skill of skillData) {
+    for (const { id: _id, ...skill } of CONFIG_SKILLS) {
       await storage.createSkill(skill);
     }
 

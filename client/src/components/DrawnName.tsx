@@ -1,41 +1,18 @@
-import { useEffect, useRef } from "react";
-import { animate, stagger } from "animejs";
-import { useCanAnimate, useInView } from "@/lib/use-anime";
+import { PixelHeroSprite } from "@/components/PixelIcons";
 
 export function DrawnName() {
-  const canAnimate = useCanAnimate();
-  const { ref, inView } = useInView<HTMLDivElement>(0.25);
-  const textRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!canAnimate || !inView || !textRef.current) return;
-    const lines = textRef.current.querySelectorAll("[data-name-line]");
-    animate(lines, {
-      opacity: [0, 1],
-      translateY: [24, 0],
-      duration: 800,
-      ease: "outExpo",
-      delay: stagger(180, { start: 150 }),
-    });
-  }, [canAnimate, inView]);
-
   return (
-    <div ref={ref} role="img" aria-label="Vansh Kalawatia" className="py-1 select-none">
+    <div role="img" aria-label="Vansh Kalawatia" className="select-none">
       <span className="sr-only">Vansh Kalawatia</span>
-      <div ref={textRef} className="flex flex-col leading-[0.88]">
-        <span
-          data-name-line
-          className="font-bold tracking-tight text-foreground text-5xl sm:text-6xl md:text-7xl lg:text-[5.4rem]"
-          style={{ fontFamily: "'Caveat', cursive", opacity: canAnimate ? 0 : 1 }}
-        >
-          Vansh
-        </span>
-        <span
-          data-name-line
-          className="font-bold tracking-tight text-primary transition-colors text-5xl sm:text-6xl md:text-7xl lg:text-[5.4rem]"
-          style={{ fontFamily: "'Caveat', cursive", opacity: canAnimate ? 0 : 1 }}
-        >
-          Kalawatia
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-3">
+          <span className="font-pixel text-[clamp(2rem,5.4vw,3.9rem)] leading-[1.15] text-foreground pixel-text-shadow">
+            VANSH
+          </span>
+          <PixelHeroSprite className="w-10 h-10 sm:w-14 sm:h-14 rpg-bob shrink-0" />
+        </div>
+        <span className="font-pixel text-[clamp(1.6rem,4.4vw,3.2rem)] leading-[1.15] text-primary pixel-text-shadow">
+          KALAWATIA
         </span>
       </div>
     </div>

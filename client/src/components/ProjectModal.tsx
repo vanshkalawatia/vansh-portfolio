@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
-import type { Project } from "@shared/schema";
+import { PixelChest, PixelStar } from "@/components/PixelIcons";
+import { sfxClick, sfxClose } from "@/lib/sfx";
 
 interface ProjectModalProps {
   projects: any[];
@@ -9,16 +10,17 @@ interface ProjectModalProps {
   onClose: () => void;
 }
 
-/**
- * Repo showcase dialog: prev/next carousel through projects with the same
- * card language (ghost number, mono labels, tech chips). Esc closes,
- * arrows step, overlay click closes, background scroll locks.
- */
 export function ProjectModal({ projects, startIndex, onClose }: ProjectModalProps) {
-  const [[index, dir], setIndex] = useState<[number, number]>([startIndex, 0]);
+  const [[index], setIndex] = useState<[number, number]>([startIndex, 0]);
+
+  const handleClose = useCallback(() => {
+    sfxClose();
+    onClose();
+  }, [onClose]);
 
   const step = useCallback(
     (d: number) => {
+      sfxClick();
       setIndex(([i]) => [(i + d + projects.length) % projects.length, d]);
     },
     [projects.length]
@@ -26,7 +28,7 @@ export function ProjectModal({ projects, startIndex, onClose }: ProjectModalProp
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleClose();
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
     };
@@ -37,103 +39,106 @@ export function ProjectModal({ projects, startIndex, onClose }: ProjectModalProp
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose, step]);
+  }, [handleClose, step]);
 
   const project = projects[index];
+  if (!project) return null;
 
   return (
     <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Project details: ${project.title}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4 md:p-8 bg-background/80 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={project.title}
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-[80] bg-background/85 flex items-center justify-center p-4"
+      onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-2xl border border-border bg-card p-7 md:p-9 overflow-hidden"
+        className="relative w-full max-w-2xl pixel-box-accent p-6 md:p-8 bg-card"
         onClick={(e) => e.stopPropagation()}
       >
-        <span
-          aria-hidden="true"
-          className="ghost-num pointer-events-none absolute -top-2 right-3 select-none text-[5.5rem] leading-none !opacity-[0.07] md:text-[7rem]"
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          autoFocus
-          aria-label="Close details"
-          className="absolute top-4 right-4 inline-flex w-9 h-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-border pb-4">
+          <span className="inline-flex items-center gap-2 font-pixel text-[11px] text-primary">
+            <PixelChest className="w-4 h-4" />
+            QUEST {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+          </span>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close project dialog"
+            className="pixel-btn !p-1.5"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-        <div className="overflow-hidden">
-          <AnimatePresence mode="popLayout" custom={dir} initial={false}>
+        <div className="py-6 min-h-[12rem]">
+          <AnimatePresence mode="wait">
             <motion.div
               key={project.id}
-              custom={dir}
-              initial={{ opacity: 0, x: dir >= 0 ? 60 : -60 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: dir >= 0 ? -60 : 60 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.15 }}
             >
-              <span className="mono-label text-accent">
-                P&middot;{String(index + 1).padStart(2, "0")} / {projects.length}
-              </span>
-              <h3 className="font-extrabold tracking-tight mt-3 text-2xl pr-10" style={{ fontStretch: "106%" }}>
+              <h3 className="font-pixel text-base md:text-lg text-foreground leading-relaxed">
                 {project.title}
               </h3>
-              <p className="text-sm text-muted-foreground mt-3 leading-relaxed max-w-[64ch]">
+
+              <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
                 {project.description}
               </p>
-              <div className="flex flex-wrap gap-1.5 mt-5">
+
+              <div className="flex flex-wrap gap-2 mt-5">
                 {project.techStack.map((tech: string) => (
                   <span key={tech} className="tech-chip">
                     {tech}
                   </span>
                 ))}
               </div>
+
+              {(typeof project.stars === "number" || typeof project.forks === "number") && (
+                <div className="flex flex-wrap gap-4 mt-5 mono-label text-[11px] text-muted-foreground">
+                  {typeof project.stars === "number" && (
+                    <span className="inline-flex items-center gap-1.5 text-gold">
+                      <PixelStar className="w-3 h-3" /> {project.stars} STARS
+                    </span>
+                  )}
+                  {typeof project.forks === "number" && (
+                    <span>FORKS: {project.forks}</span>
+                  )}
+                  {project.pushedAt && (
+                    <span>UPDATED: {new Date(project.pushedAt).toLocaleDateString()}</span>
+                  )}
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between gap-3 mt-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-dashed border-border">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="Previous project"
-              className="inline-flex w-10 h-10 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors"
-            >
+            <button type="button" onClick={() => step(-1)} aria-label="Previous quest" className="pixel-btn !p-2">
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label="Next project"
-              className="inline-flex w-10 h-10 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors"
-            >
+            <button type="button" onClick={() => step(1)} aria-label="Next quest" className="pixel-btn !p-2">
               <ArrowRight className="w-4 h-4" />
             </button>
-            <span className="mono-label text-muted-foreground ml-1">
-              {index + 1} / {projects.length}
-            </span>
           </div>
-          <div className="flex items-center gap-3">
+
+          <div className="flex flex-wrap items-center gap-2.5">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-primary text-sm font-semibold hover:underline underline-offset-4"
+                onClick={sfxClick}
+                className="pixel-btn !py-2 !px-3.5 !text-[10px]"
               >
-                Live Demo <ArrowUpRight className="w-4 h-4" />
+                LIVE DEMO <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}
             {project.link && (
@@ -141,14 +146,10 @@ export function ProjectModal({ projects, startIndex, onClose }: ProjectModalProp
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-accent text-sm font-semibold hover:underline underline-offset-4"
+                onClick={sfxClick}
+                className="pixel-btn pixel-btn-primary !py-2 !px-3.5 !text-[10px]"
               >
-                View on GitHub <ArrowUpRight className="w-4 h-4" />
-                {typeof project.stars === 'number' && project.stars > 0 && (
-                  <span className="text-xs px-1.5 py-0.5 rounded bg-secondary text-foreground font-mono">
-                    ★ {project.stars}
-                  </span>
-                )}
+                VIEW REPO <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}
           </div>

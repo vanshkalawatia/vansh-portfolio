@@ -1,18 +1,6 @@
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { animate, stagger } from "animejs";
-import { ArrowUpRight, LayoutGrid } from "lucide-react";
-import { useCanAnimate, useAnimeOnView, useInView } from "@/lib/use-anime";
-import type { Project } from "@shared/schema";
-
-const ease = [0.16, 1, 0.3, 1] as const;
-
-/**
- * True on touch-primary devices (no real hover). Used to swap hover-driven
- * flourishes for scroll-driven ones instead of dropping them entirely.
- */
-const isHoverless = () =>
-  typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+import { ArrowUpRight } from "lucide-react";
+import { PixelArrow, PixelChest, PixelStar } from "@/components/PixelIcons";
+import { sfxClick, sfxOpen } from "@/lib/sfx";
 
 interface ProjectCellProps {
   project: any;
@@ -29,137 +17,95 @@ export function ProjectCell({
   lead = false,
   onDetails,
 }: ProjectCellProps) {
-  const canAnimate = useCanAnimate();
-  const chipsRef = useAnimeOnView<HTMLDivElement>(
-    (el) => {
-      const chips = el.querySelectorAll("[data-chip]");
-      if (!chips.length) return;
-      animate(chips, {
-        opacity: [0, 1],
-        translateY: [10, 0],
-        scale: [0.9, 1],
-        duration: 450,
-        ease: "outBack",
-        delay: stagger(40),
-      });
-    },
-    { threshold: 0.4 }
-  );
-
-  const traceRef = useRef<SVGRectElement | null>(null);
-
-  const traceBorder = (draw: boolean) => {
-    const rect = traceRef.current;
-    if (!canAnimate || !rect) return;
-    const len = rect.getTotalLength();
-    rect.style.strokeDasharray = String(len);
-    animate(rect, {
-      strokeDashoffset: draw ? [len, 0] : [0, len],
-      opacity: draw ? [0, 1] : [1, 0],
-      duration: draw ? 700 : 400,
-      ease: draw ? "outQuad" : "inQuad",
-    });
-  };
-
-  /*
-   * Touch devices never fire mouseenter, so the border trace - the signature
-   * moment of these cards - was invisible on phones. There, drive it from
-   * viewport entry instead: each card draws its own accent outline as it
-   * scrolls up, and erases it on the way out.
-   */
-  const { ref: cardRef, inView } = useInView<HTMLElement>(0.35);
-
-  useEffect(() => {
-    if (!canAnimate || !isHoverless()) return;
-    traceBorder(inView);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canAnimate, inView]);
+  const num = String(index + 1).padStart(2, "0");
 
   return (
-    <motion.article
-      ref={cardRef}
-      onMouseEnter={() => traceBorder(true)}
-      onMouseLeave={() => traceBorder(false)}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.2 }}
-      transition={{ duration: 0.55, delay: index * 0.08, ease }}
-      className={`group relative border border-border bg-card p-7 md:p-9 flex flex-col hover:border-primary/60 active:border-primary/60 transition-[color,background-color,border-color] duration-200 overflow-hidden ${className}`}
+    <article
+      className={`pixel-box pixel-box-hover relative p-6 md:p-7 flex flex-col overflow-hidden ${
+        lead ? "pixel-box-accent" : ""
+      } ${className}`}
     >
-      {canAnimate && (
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 w-full h-full">
-          <rect
-            ref={traceRef}
-            x="0.5" y="0.5" width="99.6%" height="99.6%"
-            fill="none"
-            stroke="hsl(var(--primary))"
-            strokeWidth="2"
-            style={{ opacity: 0 }}
-          />
-        </svg>
-      )}
-      {/* Oversized index watermark: gives each stacked mobile card a visual
-          anchor where the bento's size hierarchy is unavailable. */}
+      {/* Ghost quest number */}
       <span
         aria-hidden="true"
-        className="ghost-num pointer-events-none absolute -top-2 right-3 select-none text-[5.5rem] leading-none !opacity-[0.07] md:text-[7rem]"
+        className="ghost-num pointer-events-none absolute top-3 right-4 select-none text-4xl md:text-5xl leading-none"
       >
-        {String(index + 1).padStart(2, "0")}
+        {num}
       </span>
-      <span className="mono-label text-accent">P&middot;{String(index + 1).padStart(2, "0")}</span>
-      <h3 className={`font-extrabold tracking-tight mt-3 ${lead ? "text-2xl md:text-[2rem]" : "text-xl"}`} style={{ fontStretch: "106%" }}>
+
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[10px] text-primary">
+          <PixelChest className="w-3.5 h-3.5" />
+          QUEST {num}
+        </span>
+        {lead && (
+          <span className="px-2 py-0.5 bg-gold/20 border-2 border-foreground font-pixel text-[8px] text-gold">
+            MAIN
+          </span>
+        )}
+        {typeof project.stars === "number" && project.stars > 0 && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-secondary border-2 border-border font-hud text-[10px] text-gold">
+            <PixelStar className="w-2.5 h-2.5" />
+            {project.stars}
+          </span>
+        )}
+      </div>
+
+      <h3 className={`font-pixel leading-relaxed text-foreground pr-12 ${lead ? "text-sm md:text-base" : "text-xs md:text-sm"}`}>
         {project.title}
       </h3>
-      <p className="text-sm text-muted-foreground mt-3 leading-relaxed flex-1 max-w-[64ch]">
+
+      <p className="text-sm text-muted-foreground mt-3 leading-relaxed flex-1">
         {project.description}
       </p>
-      <div ref={chipsRef} className="flex flex-wrap gap-1.5 mt-5">
+
+      <div className="flex flex-wrap gap-2 mt-5">
         {project.techStack.map((tech: string) => (
-          <span
-            key={tech}
-            data-chip
-            className="tech-chip"
-            style={canAnimate ? { opacity: 0 } : undefined}
-          >
+          <span key={tech} className="tech-chip">
             {tech}
           </span>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2.5 mt-6">
+
+      <div className="flex flex-wrap items-center gap-3 mt-6 pt-4 border-t-2 border-dashed border-border">
         <button
           type="button"
-          onClick={() => onDetails(project)}
-          className="btn-push inline-flex items-center gap-1.5 px-5 py-2.5 border border-border rounded-full font-semibold text-sm hover:border-primary/70 hover:text-primary transition-colors"
+          onClick={() => {
+            sfxOpen();
+            onDetails(project);
+          }}
+          className="pixel-btn pixel-btn-primary !py-2 !px-3.5 !text-[10px]"
         >
-          <LayoutGrid className="w-4 h-4" />
-          Details
+          <PixelArrow className="w-2.5 h-2.5" />
+          INSPECT
         </button>
+
         {project.liveUrl && (
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-push inline-flex items-center gap-1.5 px-4 py-2 border border-primary/30 bg-primary/10 text-primary rounded-full font-semibold text-sm hover:bg-primary/20 transition-colors"
+            onClick={sfxClick}
+            className="pixel-btn !py-2 !px-3.5 !text-[10px]"
           >
-            Live Demo <ArrowUpRight className="w-3.5 h-3.5" />
+            LIVE
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         )}
+
         {project.link && (
           <a
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-accent transition-colors"
+            onClick={sfxClick}
+            className="inline-flex items-center gap-1 font-hud text-[11px] uppercase text-muted-foreground hover:text-primary transition-colors ml-auto"
           >
-            GitHub <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            {typeof project.stars === 'number' && project.stars > 0 && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-secondary border border-border text-foreground font-mono">
-                ★ {project.stars}
-              </span>
-            )}
+            GITHUB
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         )}
       </div>
-    </motion.article>
+    </article>
   );
 }

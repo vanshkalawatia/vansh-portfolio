@@ -5,13 +5,13 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Modern Portfolio API',
+      title: 'Vansh Kalawatia Portfolio API',
       version: '1.0.0',
-      description: 'API documentation for Mehedi Hasan\'s AI/ML Engineer Portfolio',
+      description: "API documentation for Vansh Kalawatia's Backend Developer Portfolio",
       contact: {
-        name: 'Mehedi Hasan',
-        email: 'abir.aust.102@gmail.com',
-        url: 'https://github.com/Mehedi-Hasan-Abir'
+        name: 'Vansh Kalawatia',
+        email: 'vanshkalawatia2@gmail.com',
+        url: 'https://github.com/vanshkalawatia'
       },
       license: {
         name: 'MIT',
@@ -24,8 +24,8 @@ const options = {
         description: 'Development server'
       },
       {
-        url: 'https://mehedi-hasan-abir.github.io',
-        description: 'Production server (GitHub Pages)'
+        url: 'https://vanshkalawatia.github.io',
+        description: 'Production site (GitHub Pages)'
       }
     ],
     components: {
@@ -34,29 +34,29 @@ const options = {
           type: 'object',
           properties: {
             id: { type: 'integer', example: 1 },
-            name: { type: 'string', example: 'Mehedi Hasan' },
-            role: { type: 'string', example: 'AI/ML Engineer' },
-            bio: { type: 'string', example: 'Passionate AI Engineer...' },
-            email: { type: 'string', example: 'abir.aust.102@gmail.com' },
-            phone: { type: 'string', example: '(+880) 1521323549' },
-            github: { type: 'string', example: 'https://github.com/Mehedi-Hasan-Abir' },
-            linkedin: { type: 'string', example: 'https://linkedin.com/in/mehedihasan102' },
-            location: { type: 'string', example: 'Dhaka, Bangladesh' },
-            avatarUrl: { type: 'string', example: '/images/profile.jpg' },
-            resumeUrl: { type: 'string', example: '/images/resume.pdf' }
+            name: { type: 'string', example: 'Vansh Kalawatia' },
+            role: { type: 'string', example: 'Aspiring Backend Developer & CS Student' },
+            bio: { type: 'string', example: 'CS student documenting the journey of mastering backend engineering.' },
+            email: { type: 'string', example: 'vanshkalawatia2@gmail.com' },
+            phone: { type: 'string', example: '' },
+            github: { type: 'string', example: 'https://github.com/vanshkalawatia' },
+            linkedin: { type: 'string', example: 'https://linkedin.com/in/vanshkalawatia' },
+            location: { type: 'string', example: 'Jaipur, Rajasthan, India (UTC+5:30)' },
+            avatarUrl: { type: 'string', example: 'images/avatar-retro.jpg' },
+            resumeUrl: { type: 'string', example: '' }
           }
         },
         Experience: {
           type: 'object',
           properties: {
             id: { type: 'integer', example: 1 },
-            title: { type: 'string', example: 'Senior Software Engineer' },
-            company: { type: 'string', example: 'Technonext' },
-            period: { type: 'string', example: 'Jun 2025 – Present' },
-            description: { 
-              type: 'array', 
+            title: { type: 'string', example: 'Backend Developer & Student Engineer' },
+            company: { type: 'string', example: 'Open Source & Personal Projects' },
+            period: { type: 'string', example: '2024 – Present' },
+            description: {
+              type: 'array',
               items: { type: 'string' },
-              example: ['Working on Ticket Parsing...', 'Built LLM-powered pipeline...']
+              example: ['Building CLI tools and backend APIs in Python.']
             }
           }
         },
@@ -64,25 +64,25 @@ const options = {
           type: 'object',
           properties: {
             id: { type: 'integer', example: 1 },
-            title: { type: 'string', example: 'Shorol Notes' },
-            description: { type: 'string', example: 'AI-Powered Note-Taking...' },
-            techStack: { 
-              type: 'array', 
+            title: { type: 'string', example: 'Phase 1: First Real Tools' },
+            description: { type: 'string', example: 'Python CLI tools with JSON, file I/O, and sockets.' },
+            techStack: {
+              type: 'array',
               items: { type: 'string' },
-              example: ['React', 'TypeScript', 'Node.js']
+              example: ['Python', 'CLI', 'JSON']
             },
-            link: { type: 'string', example: 'https://github.com/...' }
+            link: { type: 'string', example: 'https://github.com/vanshkalawatia/Phase-1-First-Real-Tools' }
           }
         },
         Skill: {
           type: 'object',
           properties: {
             id: { type: 'integer', example: 1 },
-            category: { type: 'string', example: 'Programming' },
-            items: { 
-              type: 'array', 
+            category: { type: 'string', example: 'Core Languages' },
+            items: {
+              type: 'array',
               items: { type: 'string' },
-              example: ['Python', 'JavaScript', 'TypeScript']
+              example: ['Python 3', 'Java (NPTEL Certified)']
             }
           }
         },
@@ -90,23 +90,23 @@ const options = {
           type: 'object',
           properties: {
             id: { type: 'integer', example: 1 },
-            title: { type: 'string', example: 'Building AI-Powered Document Understanding Systems' },
-            description: { type: 'string', example: 'A comprehensive guide...' },
-            thumbnail: { type: 'string', example: '/images/blog-document-ai.jpg' },
-            externalLink: { type: 'string', example: 'https://medium.com/...' },
-            platform: { type: 'string', example: 'Medium' },
-            date: { type: 'string', example: '2024-12-15' },
-            tags: { 
-              type: 'array', 
+            title: { type: 'string', example: 'Object Pooling in Java' },
+            description: { type: 'string', example: 'Database connection pool implementation in Java.' },
+            thumbnail: { type: 'string', example: '' },
+            externalLink: { type: 'string', example: 'https://www.linkedin.com/pulse/...' },
+            platform: { type: 'string', example: 'Blog' },
+            date: { type: 'string', example: '2026-08-09' },
+            tags: {
+              type: 'array',
               items: { type: 'string' },
-              example: ['AI', 'Document AI', 'Machine Learning']
+              example: ['Java', 'Backend']
             }
           }
         }
       }
     }
   },
-  apis: ['./server/routes.ts'], // Path to the API routes
+  apis: ['./server/routes.ts'],
 };
 
 const specs = swaggerJsdoc(options);

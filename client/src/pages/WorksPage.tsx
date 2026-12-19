@@ -1,53 +1,80 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useProjects } from "@/hooks/use-portfolio";
 import { ProjectCell } from "@/components/ProjectCell";
 import { ProjectModal } from "@/components/ProjectModal";
+import { PixelChest } from "@/components/PixelIcons";
+import { sfxClick } from "@/lib/sfx";
+
+const FILTERS = ["ALL", "PYTHON", "WEB", "DSA"] as const;
+type FilterKey = (typeof FILTERS)[number];
 
 export default function WorksPage() {
   const { data: projects, isLoading } = useProjects();
   const [detailId, setDetailId] = useState<number | null>(null);
-  const detailIndex = projects?.findIndex((p) => p.id === detailId) ?? -1;
+  const [filter, setFilter] = useState<FilterKey>("ALL");
+
+  const filtered = useMemo(() => {
+    if (!projects) return [];
+    if (filter === "ALL") return projects;
+    return projects.filter((p: any) => {
+      const hay = `${p.title} ${p.description} ${(p.techStack || []).join(" ")}`.toLowerCase();
+      if (filter === "PYTHON") return hay.includes("python") || hay.includes("socket") || hay.includes("cli");
+      if (filter === "WEB") return hay.includes("react") || hay.includes("typescript") || hay.includes("vite") || hay.includes("html");
+      if (filter === "DSA") return hay.includes("dsa") || hay.includes("leetcode") || hay.includes("algorithm");
+      return true;
+    });
+  }, [projects, filter]);
+
+  const detailIndex = filtered.findIndex((p: any) => p.id === detailId);
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-5 md:px-8 py-24 md:py-28">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 mono-label text-muted-foreground hover:text-primary transition-colors mb-8"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            BACK TO HOME
-          </Link>
-          <h1 className="display-lg">Selected Work</h1>
-          <p className="mt-3 text-muted-foreground max-w-[64ch]">
-            Every repository, presented as it ships — open any card for the short
-            version, chips included.
-          </p>
-        </motion.div>
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-20 md:py-24">
+        <Link href="/" onClick={sfxClick} className="pixel-btn !py-2 !px-3.5 !text-[10px] mb-8">
+          <ArrowLeft className="w-3.5 h-3.5" />
+          BACK TO TOWN
+        </Link>
+
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <PixelChest className="w-6 h-6 text-primary" />
+          <h1 className="display-lg text-foreground pixel-text-shadow">QUEST BOARD</h1>
+        </div>
+        <p className="text-sm md:text-base text-muted-foreground max-w-[64ch]">
+          &gt; Live public repositories synced from GitHub. Select any quest to inspect details.
+        </p>
+
+        <div className="flex flex-wrap gap-2 mt-8">
+          {FILTERS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                sfxClick();
+                setFilter(key);
+              }}
+              className={`pixel-btn !py-2 !px-3.5 !text-[10px] ${
+                filter === key ? "pixel-btn-primary" : ""
+              }`}
+            >
+              {key}
+            </button>
+          ))}
+        </div>
 
         {isLoading && (
-          <div className="grid sm:grid-cols-2 gap-4 mt-12">
+          <div className="grid sm:grid-cols-2 gap-5 mt-10">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="border border-border bg-card p-7 animate-pulse">
-                <div className="h-5 bg-secondary rounded w-2/5" />
-                <div className="h-7 bg-secondary rounded w-4/5 mt-4" />
-                <div className="h-3.5 bg-secondary rounded w-full mt-4" />
-              </div>
+              <div key={i} className="pixel-box p-7 animate-pulse h-52" />
             ))}
           </div>
         )}
 
-        {projects && projects.length > 0 && (
-          <div className="grid sm:grid-cols-2 gap-4 mt-12">
-            {projects.map((project, index) => (
+        {filtered.length > 0 && (
+          <div className="grid sm:grid-cols-2 gap-5 mt-10">
+            {filtered.map((project: any, index: number) => (
               <ProjectCell
                 key={project.id}
                 project={project}
@@ -60,9 +87,9 @@ export default function WorksPage() {
       </div>
 
       <AnimatePresence>
-        {projects && detailIndex >= 0 && (
+        {filtered.length > 0 && detailIndex >= 0 && (
           <ProjectModal
-            projects={projects}
+            projects={filtered}
             startIndex={detailIndex}
             onClose={() => setDetailId(null)}
           />

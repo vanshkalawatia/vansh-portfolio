@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { SiGithub, SiLeetcode } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { ThemeControls } from "@/components/ThemeProvider";
+import { PixelArrow, PixelSword } from "@/components/PixelIcons";
 import { scrollToSection, activeSection } from "@/lib/scroll-to";
+import { sfxClick } from "@/lib/sfx";
 
 const navItems = [
-  { name: "LeetCode", to: "leetcode" },
-  { name: "Experience", to: "experience" },
-  { name: "Projects", to: "projects" },
+  { name: "Stats", to: "leetcode" },
+  { name: "Log", to: "experience" },
+  { name: "Quests", to: "projects" },
   { name: "Skills", to: "skills" },
-  { name: "Education", to: "education" },
-  { name: "Writing", to: "blog" },
-  { name: "Contact", to: "contact" },
+  { name: "Badges", to: "education" },
+  { name: "Journal", to: "blog" },
+  { name: "Mail", to: "contact" },
 ];
 
 const navIds = navItems.map((item) => item.to);
@@ -27,25 +29,12 @@ const socialLinks = [
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  /**
-   * Active section, measured ourselves rather than via react-scroll's `spy`.
-   * `spy` marked the first registered link active at scrollTop 0, so "Experience"
-   * lit up while the hero was still filling the viewport. `activeSection` returns
-   * null when nothing is under the navbar, which is the correct hero state.
-   */
   const [active, setActive] = useState<string | null>(null);
-
-  // Reading-progress: reuse the existing accent hairline as the track.
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40, mass: 0.4 });
 
   useEffect(() => {
     let queued = false;
-
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-      // getBoundingClientRect per section is a layout read; batch it to one
-      // rAF per frame so a fast scroll cannot thrash.
+      setScrolled(window.scrollY > 32);
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {
@@ -56,7 +45,6 @@ export function Navbar() {
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    // Sections change height on resize (and as cv-auto content materialises).
     window.addEventListener("resize", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -67,42 +55,34 @@ export function Navbar() {
   return (
     <nav
       aria-label="Primary navigation"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled || isOpen ? "bg-background/80 backdrop-blur-md" : "bg-transparent"
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-150 ${
+        scrolled || isOpen
+          ? "bg-background/95 border-b-[3px] border-border shadow-[0_4px_0_0_hsl(var(--rpg-shadow))]"
+          : "bg-background/70 border-b-2 border-border/50"
       }`}
     >
-      {/* Accent hairline under the bar once scrolled, doubling as a
-          reading-progress rail (scaleX is compositor-only). */}
-      <span
-        aria-hidden="true"
-        className={`absolute bottom-0 left-0 right-0 h-px overflow-hidden transition-opacity duration-300 ${
-          scrolled ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <motion.span
-          className="block h-full origin-left bg-gradient-to-r from-primary/40 via-primary to-primary/40"
-          style={{ scaleX: progress }}
-        />
-      </span>
-
-      <div className="max-w-6xl mx-auto px-5 md:px-8 h-[4.5rem] flex items-center justify-between gap-4">
-        {/* Wordmark */}
+      <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+        {/* Player 1 wordmark */}
         <a
           href="#hero"
           onClick={(e) => {
             e.preventDefault();
+            sfxClick();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="flex items-center gap-2.5 shrink-0 cursor-pointer group"
+          className="flex items-center gap-2 shrink-0 cursor-pointer group"
         >
-          <span className="w-2.5 h-2.5 bg-primary rotate-45 transition-transform duration-300 group-hover:rotate-[135deg]" aria-hidden="true" />
-          <span className="font-extrabold tracking-tight text-lg" style={{ fontStretch: "110%" }}>
-            Vansh<span className="text-accent"> / </span>Kalawatia
+          <span className="inline-flex items-center justify-center w-8 h-8 bg-primary text-primary-foreground border-2 border-foreground shadow-[2px_2px_0_0_hsl(var(--rpg-shadow))]">
+            <PixelSword className="w-4 h-4" />
+          </span>
+          <span className="font-pixel text-[11px] sm:text-xs tracking-wide">
+            <span className="text-gold mr-1">P1</span>
+            <span>VANSH</span>
           </span>
         </a>
 
-        {/* Floating pill nav (desktop) */}
-        <div className="hidden lg:flex items-center gap-0.5 border border-border bg-card/70 backdrop-blur-md rounded-full px-1.5 py-1 shadow-sm">
+        {/* Desktop RPG menu bar */}
+        <div className="hidden lg:flex items-center gap-0.5 pixel-box-sm px-1 py-1 bg-card">
           {navItems.map((item) => {
             const isActive = active === item.to;
             return (
@@ -111,45 +91,22 @@ export function Navbar() {
                 href={`#${item.to}`}
                 onClick={(e) => {
                   e.preventDefault();
+                  sfxClick();
                   scrollToSection(item.to);
                 }}
                 aria-current={isActive ? "true" : undefined}
                 className={`nav-pill ${isActive ? "nav-pill-on" : ""}`}
               >
-                {/* Shared layoutId: framer-motion glides this single pill from
-                    the old item to the new one instead of cross-fading two. */}
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-indicator"
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.6 }}
-                  />
-                )}
-                {/* Dual label: the second copy sits one line below and both
-                    slide up together on hover, wiping to the accent colour. */}
-                <span className="nav-pill-labels">
-                  <span className="nav-pill-label">{item.name}</span>
-                  <span className="nav-pill-label nav-pill-label-alt" aria-hidden="true">
-                    {item.name}
-                  </span>
-                </span>
+                {isActive && <PixelArrow className="w-2.5 h-2.5 mr-1.5" />}
+                {item.name}
               </a>
             );
           })}
         </div>
 
-        {/* Right cluster */}
+        {/* Right HUD cluster */}
         <div className="flex items-center gap-1.5">
-          <a
-            href="mailto:vanshkalawatia2@gmail.com"
-            className="hidden xl:inline-flex items-center gap-2 mono-label !text-[11px] text-accent border border-primary/40 bg-primary/10 rounded-full px-3.5 py-1.5"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
-            OPEN TO WORK
-          </a>
-
-          <div className="hidden md:flex items-center gap-0.5 border border-border rounded-full px-1.5 py-1">
+          <div className="hidden md:flex items-center gap-0.5 pixel-box-sm px-1.5 py-1 bg-card">
             {socialLinks.map(({ href, label, Icon }) => (
               <a
                 key={label}
@@ -157,35 +114,37 @@ export function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                onClick={sfxClick}
+                className="p-1.5 text-muted-foreground hover:text-primary transition-colors"
               >
                 <Icon className="w-3.5 h-3.5" />
               </a>
             ))}
-            <span className="w-px h-4 bg-border mx-1" aria-hidden="true" />
+            <span className="w-[2px] h-4 bg-border mx-1" aria-hidden="true" />
             <ThemeControls />
           </div>
 
-          {/* Compact theme controls always visible on mobile */}
           <div className="md:hidden">
             <ThemeControls />
           </div>
 
-          {/* Mobile menu toggle */}
           <button
             type="button"
-            className="lg:hidden text-foreground p-2"
-            onClick={() => setIsOpen((open) => !open)}
+            className="lg:hidden pixel-box-sm p-1.5 text-foreground"
+            onClick={() => {
+              setIsOpen((open) => !open);
+              sfxClick();
+            }}
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isOpen}
             aria-controls="mobile-navigation"
           >
-            {isOpen ? <X /> : <Menu />}
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile RPG menu drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -193,31 +152,36 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22 }}
-            className="lg:hidden bg-background border-b border-border overflow-hidden"
+            transition={{ duration: 0.16 }}
+            className="lg:hidden bg-card border-t-[3px] border-border overflow-hidden"
           >
-            <div className="px-5 py-4 flex flex-col gap-1">
-              {navItems.map((item) => (
-                <a
-                  key={item.name}
-                  href={`#${item.to}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setIsOpen(false);
-                    // Let the menu's collapse commit first: it shrinks the page,
-                    // so measuring before it closes aims at a stale layout.
-                    requestAnimationFrame(() => scrollToSection(item.to));
-                  }}
-                  aria-current={active === item.to ? "true" : undefined}
-                  className={`block py-2.5 font-medium transition-colors ${
-                    active === item.to ? "text-foreground" : "text-muted-foreground hover:text-primary"
-                  }`}
-                >
-                  {item.name}
-                </a>
-              ))}
-              <div className="border-t border-border pt-3 mt-2 flex items-center justify-between">
-                <div className="flex items-center gap-1">
+            <div className="px-5 py-4 flex flex-col gap-1.5">
+              {navItems.map((item) => {
+                const isActive = active === item.to;
+                return (
+                  <a
+                    key={item.name}
+                    href={`#${item.to}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      sfxClick();
+                      setIsOpen(false);
+                      requestAnimationFrame(() => scrollToSection(item.to));
+                    }}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`flex items-center gap-2 py-2.5 px-3 font-hud text-xs uppercase border-2 ${
+                      isActive
+                        ? "bg-primary text-primary-foreground border-foreground"
+                        : "border-transparent text-muted-foreground hover:border-border hover:text-primary"
+                    }`}
+                  >
+                    <PixelArrow className={`w-2.5 h-2.5 ${isActive ? "opacity-100" : "opacity-30"}`} />
+                    {item.name}
+                  </a>
+                );
+              })}
+              <div className="border-t-2 border-dashed border-border pt-3 mt-2 flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   {socialLinks.map(({ href, label, Icon }) => (
                     <a
                       key={label}
@@ -225,7 +189,7 @@ export function Navbar() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="p-2.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                      className="p-2 border-2 border-border bg-secondary text-foreground hover:border-primary hover:text-primary"
                     >
                       <Icon className="w-4 h-4" />
                     </a>

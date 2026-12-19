@@ -28,13 +28,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Rate limiting middleware - DISABLED for development
-// Only enable in production if needed
-// if (process.env.NODE_ENV === 'production') {
-//   const { apiLimiter } = require('./rate-limit');
-//   app.use(apiLimiter);
-// }
-
 app.use(
   express.json({
     verify: (req, _res, buf) => {

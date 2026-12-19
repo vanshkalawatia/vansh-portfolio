@@ -59,13 +59,13 @@ export function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="hidden md:block fixed top-0 left-0 z-[100] w-2 h-2 rounded-full bg-primary pointer-events-none"
+        className="hidden md:block fixed top-0 left-0 z-[100] w-2.5 h-2.5 bg-primary pointer-events-none"
         style={{ opacity: 0 }}
       />
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="hidden md:block fixed top-0 left-0 z-[100] w-9 h-9 rounded-full border pointer-events-none transition-[border-color] duration-200"
+        className="hidden md:block fixed top-0 left-0 z-[100] w-7 h-7 border-2 pointer-events-none transition-[border-color] duration-150"
         style={{ opacity: 0 }}
       />
     </>
