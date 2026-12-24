@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vanshkalawatia.github.io/sitemap.xml
+Sitemap: https://vansh-portfolio-alpha-ten.vercel.app/sitemap.xml

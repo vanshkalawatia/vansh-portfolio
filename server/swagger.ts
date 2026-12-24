@@ -24,8 +24,8 @@ const options = {
         description: 'Development server'
       },
       {
-        url: 'https://vanshkalawatia.github.io',
-        description: 'Production site (GitHub Pages)'
+        url: 'https://vansh-portfolio-alpha-ten.vercel.app',
+        description: 'Production site (Vercel)'
       }
     ],
     components: {

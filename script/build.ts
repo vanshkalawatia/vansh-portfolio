@@ -6,12 +6,12 @@ import { execFileSync } from "child_process";
 
 const GA_ID_PATTERN = /^G-[A-Z0-9]+$/;
 const clientOutputDirectory = path.resolve("dist/public");
-const BLOG_TITLE = "Engineering Blog — Vansh Kalawatia";
-const BLOG_DESCRIPTION = "Insights on Python backend, API security, and software engineering from Vansh Kalawatia.";
-const BLOG_URL = "https://vanshkalawatia.github.io/blog/";
-const WORKS_TITLE = "Selected Work — Vansh Kalawatia";
-const WORKS_DESCRIPTION = "Backend projects by Vansh Kalawatia: FastAPI APIs, security tools, and database architecture.";
-const WORKS_URL = "https://vanshkalawatia.github.io/works/";
+const BLOG_TITLE = "Journal — Vansh Kalawatia";
+const BLOG_DESCRIPTION = "Notes on Java, Go, Python backend fundamentals, and learning in public by Vansh Kalawatia.";
+const BLOG_URL = "https://vansh-portfolio-alpha-ten.vercel.app/blog/";
+const WORKS_TITLE = "Quest Log — Vansh Kalawatia";
+const WORKS_DESCRIPTION = "Projects and live GitHub repositories by Vansh Kalawatia.";
+const WORKS_URL = "https://vansh-portfolio-alpha-ten.vercel.app/works/";
 
 function replaceRequired(html: string, pattern: RegExp, replacement: string, label: string) {
   if (!pattern.test(html)) {

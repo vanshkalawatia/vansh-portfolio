@@ -1,0 +1,12 @@
+{
+  "installCommand": "npm ci --legacy-peer-deps --ignore-scripts",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/public",
+  "rewrites": [
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/", "destination": "/blog/index.html" },
+    { "source": "/works", "destination": "/works/index.html" },
+    { "source": "/works/", "destination": "/works/index.html" },
+    { "source": "/((?!assets/|images/|fonts/|favicon\\.png|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+  ]
+}
